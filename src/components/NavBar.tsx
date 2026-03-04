@@ -13,21 +13,26 @@ export const NavBar = () => {
   ];
 
   return (
-    <nav className="w-full bg-white border-t border-border/50 shadow-sm pb-safe">
-      <div className="flex items-center justify-around py-3 px-2">
+    <nav className="w-full bg-background/80 backdrop-blur-xl border-t border-border/10 shadow-[0_-4px_20px_0_rgba(0,0,0,0.05)] pb-safe">
+      <div className="flex items-center justify-around py-3 px-2 max-w-lg mx-auto">
         {navItems.map(({ icon: Icon, label, path }) => {
           const isActive = location.pathname === path;
           return (
             <Link
               key={label}
               to={path}
-              className={`flex flex-col items-center gap-1 px-4 py-1 ${isActive
+              className={`flex flex-col items-center gap-1.5 px-3 py-1 rounded-2xl transition-all duration-300 ${isActive
                 ? 'text-primary'
-                : 'text-muted-foreground'
+                : 'text-muted-foreground hover:bg-muted/30'
                 }`}
             >
-              <Icon className={`w-6 h-6 ${isActive ? 'stroke-[2.5px]' : 'stroke-[1.5px]'}`} />
-              <span className={`text-[10px] font-bold uppercase tracking-wide ${isActive ? 'opacity-100' : 'opacity-50'}`}>
+              <div className={`relative ${isActive ? 'scale-110' : 'scale-100'} transition-transform duration-300`}>
+                <Icon className={`w-5 h-5 ${isActive ? 'stroke-[2.5px]' : 'stroke-[2px]'}`} />
+                {isActive && (
+                  <div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-primary shadow-glow-red" />
+                )}
+              </div>
+              <span className={`text-[9px] font-black uppercase tracking-[0.1em] ${isActive ? 'opacity-100' : 'opacity-40'}`}>
                 {label}
               </span>
             </Link>

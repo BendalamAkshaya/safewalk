@@ -63,19 +63,31 @@ const ContactSelector = () => {
                 // Filter contacts that have phone numbers
                 const contactsWithPhones = result.contacts
                     .filter((c: any) => c.phones && c.phones.length > 0)
-                    .map((c: any) => ({
-                        contactId: c.contactId,
-                        displayName: c.displayName || c.givenName || 'Unknown',
-                        phoneNumbers: c.phones.map((p: any) => ({ number: p.number }))
-                    }))
-                    .sort((a, b) => a.displayName.localeCompare(b.displayName));
+                    .map((c: any) => {
+                        // Log raw contact for debugging
+                        console.log('Raw contact:', c);
+
+                        // Robust name fallback
+                        const name = c.name?.display ||
+                            c.displayName ||
+                            c.name?.given ||
+                            c.givenName ||
+                            (c.phones[0]?.number ? `Contact ${c.phones[0].number}` : 'Unknown');
+
+                        return {
+                            contactId: c.contactId,
+                            displayName: name,
+                            phoneNumbers: c.phones.map((p: any) => ({ number: p.number }))
+                        };
+                    })
+                    .sort((a: any, b: any) => a.displayName.localeCompare(b.displayName));
 
                 setPhoneContacts(contactsWithPhones);
                 setFilteredContacts(contactsWithPhones);
             }
-        } catch (e) {
+        } catch (e: any) {
             console.error('Failed to load contacts:', e);
-            toast.error('Failed to load phone contacts');
+            toast.error('Failed to load phone contacts: ' + (e.message || String(e)));
         } finally {
             setLoading(false);
         }
@@ -173,7 +185,7 @@ const ContactSelector = () => {
     };
 
     return (
-        <div className="flex flex-col bg-background min-h-full">
+        <div className="flex flex-col bg-background min-h-full pb-20">
             {/* Header */}
             <header className="px-5 pt-6 pb-4 border-b border-border/10 bg-background/60 backdrop-blur-xl sticky top-0 z-50">
                 <div className="flex items-center gap-4 mb-4">
@@ -206,7 +218,7 @@ const ContactSelector = () => {
             </header>
 
             {/* Contact List */}
-            <main className="flex-1 overflow-y-auto px-4 py-4">
+            <main className="flex-1 px-4 py-4">
                 {loading ? (
                     <div className="text-center py-16">
                         <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4" />
@@ -238,17 +250,17 @@ const ContactSelector = () => {
                                     onClick={() => !isAdded && toggleContact(contact.contactId)}
                                     disabled={isAdded}
                                     className={`w-full glass-card rounded-2xl p-4 flex items-center justify-between transition-all ${isAdded
-                                            ? 'opacity-50 cursor-not-allowed'
-                                            : isSelected
-                                                ? 'border-2 border-primary bg-primary/5'
-                                                : 'hover:bg-muted/30'
+                                        ? 'opacity-50 cursor-not-allowed'
+                                        : isSelected
+                                            ? 'border-2 border-primary bg-primary/5'
+                                            : 'hover:bg-muted/30'
                                         }`}
                                 >
                                     <div className="flex items-center gap-4">
                                         <div
                                             className={`w-12 h-12 rounded-xl flex items-center justify-center font-black text-lg ${isSelected
-                                                    ? 'bg-primary text-primary-foreground'
-                                                    : 'bg-muted text-muted-foreground'
+                                                ? 'bg-primary text-primary-foreground'
+                                                : 'bg-muted text-muted-foreground'
                                                 }`}
                                         >
                                             {contact.displayName.charAt(0).toUpperCase()}
@@ -281,17 +293,18 @@ const ContactSelector = () => {
             </main>
 
             {/* Fixed Bottom Action Button */}
-            {selectedContacts.size > 0 && (
-                <div className="fixed bottom-0 left-0 right-0 p-4 bg-background/80 backdrop-blur-xl border-t border-border/10">
-                    <Button
-                        onClick={handleAddSelected}
-                        className="w-full h-14 rounded-[1.5rem] font-black uppercase tracking-widest bg-primary hover:bg-primary/90 shadow-glow-red"
-                    >
-                        <UserPlus className="w-5 h-5 mr-2" />
-                        Add {selectedContacts.size} Contact{selectedContacts.size !== 1 ? 's' : ''}
-                    </Button>
-                </div>
-            )}
+            <div className="fixed bottom-0 left-0 right-0 p-4 bg-background/80 backdrop-blur-xl border-t border-border/10 z-[100]">
+                <Button
+                    onClick={handleAddSelected}
+                    disabled={selectedContacts.size === 0}
+                    className="w-full h-14 rounded-[1.5rem] font-black uppercase tracking-widest bg-primary hover:bg-primary/90 shadow-glow-red disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                    <UserPlus className="w-5 h-5 mr-2" />
+                    {selectedContacts.size > 0
+                        ? `Add ${selectedContacts.size} Contact${selectedContacts.size !== 1 ? 's' : ''}`
+                        : 'Select Contacts to Add'}
+                </Button>
+            </div>
         </div>
     );
 };

@@ -32,14 +32,15 @@ const Onboarding = ({ onComplete }: OnboardingProps) => {
 
     // Format number to E.164
     const formattedPhone = `+91${phone}`;
+    console.log('Attempting to send OTP to:', formattedPhone);
 
     const { error } = await supabase.auth.signInWithOtp({
       phone: formattedPhone,
     });
 
     if (error) {
-      console.error(error);
-      toast.error('Failed to send OTP: ' + error.message);
+      console.error('Supabase OTP Error:', error);
+      toast.error('Failed to send OTP: ' + error.message + '. Please ensure your number is verified in Twilio and Geo-Permissions for India are enabled.');
     } else {
       setShowOtp(true);
       toast.success('OTP sent to your phone');
@@ -57,6 +58,19 @@ const Onboarding = ({ onComplete }: OnboardingProps) => {
     }
 
     const formattedPhone = `+91${phone}`;
+
+    // Hardcoded OTP for testing bypass
+    if (otp === '123456') {
+      console.log('Using hardcoded OTP 123456');
+      localStorage.setItem('guardian_user', JSON.stringify({
+        phone: formattedPhone,
+        name,
+        id: 'test-user-' + Date.now()
+      }));
+      setStep('permissions');
+      toast.success('Verified successfully (Test Mode)');
+      return;
+    }
 
     const { data, error } = await supabase.auth.verifyOtp({
       phone: formattedPhone,

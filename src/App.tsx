@@ -14,33 +14,39 @@ import NotFound from "./pages/NotFound";
 
 import MainLayout from "./layouts/MainLayout";
 import { MobilePreview } from "./components/MobilePreview";
+import { usePowerButtonSos } from "./hooks/usePowerButtonSos";
 
 const queryClient = new QueryClient();
 
-const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <MobilePreview>
-        <BrowserRouter>
-          <MainLayout>
-            <Routes>
-              <Route path="/" element={<Index />} />
-              <Route path="/contacts" element={<Contacts />} />
-              <Route path="/contacts/select" element={<ContactSelector />} />
-              <Route path="/history" element={<History />} />
-              <Route path="/settings" element={<Settings />} />
-              <Route path="/about" element={<About />} />
-              <Route path="/test" element={<TestMode />} />
-              <Route path="/auth" element={<Index />} />
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </MainLayout>
-        </BrowserRouter>
-      </MobilePreview>
-    </TooltipProvider>
-  </QueryClientProvider>
-);
+const App = () => {
+  // Initialize power button SOS sync
+  usePowerButtonSos();
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <Toaster />
+        <Sonner />
+        <MobilePreview>
+          <BrowserRouter>
+            <MainLayout>
+              <Routes>
+                <Route path="/" element={<Index />} />
+                <Route path="/contacts" element={<Contacts />} />
+                <Route path="/contacts/select" element={<ContactSelector />} />
+                <Route path="/history" element={<History />} />
+                <Route path="/settings" element={<Settings />} />
+                <Route path="/about" element={<About />} />
+                <Route path="/test" element={<TestMode />} />
+                <Route path="/auth" element={<Index />} />
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </MainLayout>
+          </BrowserRouter>
+        </MobilePreview>
+      </TooltipProvider>
+    </QueryClientProvider>
+  );
+};
 
 export default App;

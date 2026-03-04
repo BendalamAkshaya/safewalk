@@ -9,7 +9,7 @@ interface CrashDetectionOptions {
     threshold?: number; // G-force threshold, default 3.0
 }
 
-export const useCrashDetection = ({ onCrashDetected, isActive, threshold = 3.5 }: CrashDetectionOptions) => {
+export const useCrashDetection = ({ onCrashDetected, isActive, threshold = 2.5 }: CrashDetectionOptions) => {
     const [isListening, setIsListening] = useState(false);
 
     // Simple logic: If magnitude of acceleration > threshold, trigger crash
@@ -29,10 +29,15 @@ export const useCrashDetection = ({ onCrashDetected, isActive, threshold = 3.5 }
                     // Calculate magnitude of acceleration vector
                     const magnitude = Math.sqrt(x * x + y * y + z * z) / 9.81; // Convert to Gs (approx)
 
+                    // Extra verbose logging for debugging
+                    if (magnitude > 1.2) {
+                        console.log('Motion Magnitude:', magnitude.toFixed(2), 'Threshold:', threshold);
+                    }
+
                     if (magnitude > threshold) {
                         // Debounce or verify? 
                         // For MVP demo, immediate trigger
-                        console.log('Crash detected! Magnitude:', magnitude);
+                        console.warn('CRASH DETECTED! Magnitude:', magnitude);
                         onCrashDetected();
                     }
                 });

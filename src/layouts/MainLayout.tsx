@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { NavBar } from '../components/NavBar';
+import { useLocation } from 'react-router-dom';
 
 interface MainLayoutProps {
     children: React.ReactNode;
@@ -7,6 +8,10 @@ interface MainLayoutProps {
 
 const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
     const [showNavBar, setShowNavBar] = useState(false);
+    const location = useLocation();
+
+    const hideNavRoutes = ['/contacts/select', '/test', '/onboarding'];
+    const isNavHiddenRoute = hideNavRoutes.includes(location.pathname);
 
     useEffect(() => {
         // Check if user is onboarded
@@ -36,15 +41,15 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
     }, [showNavBar]);
 
     return (
-        <div className="flex flex-col h-full relative">
-            <main className={`flex-1 overflow-y-auto ${showNavBar ? 'pb-20' : ''}`}>
+        <div className="flex flex-col h-screen overflow-hidden bg-background">
+            <main className="flex-1 overflow-y-auto w-full relative">
                 {children}
             </main>
 
-            {showNavBar && (
-                <nav className="fixed bottom-0 left-0 right-0 z-[100]">
+            {showNavBar && !isNavHiddenRoute && (
+                <div className="w-full shrink-0">
                     <NavBar />
-                </nav>
+                </div>
             )}
         </div>
     );

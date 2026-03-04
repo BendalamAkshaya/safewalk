@@ -4,15 +4,15 @@ import { StatusBar } from '@/components/StatusBar';
 import { CountdownModal } from '@/components/CountdownModal';
 import { OfflineIndicator } from '@/components/OfflineIndicator';
 import { EmergencyHelplines } from '@/components/EmergencyHelplines';
+import { SensorDashboard } from '@/components/SensorDashboard';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import { useOfflineQueue } from '@/hooks/useOfflineQueue';
 import { useLocation } from '@/hooks/useLocation';
 import { useEmergencyContacts } from '@/hooks/useEmergencyContacts';
-import { useSensors } from '@/hooks/useSensors';
 import SosSms from '@/plugins/SosSmsPlugin';
 import type { EmergencyTrigger, EmergencyEvent } from '@/types/emergency';
 import { toast } from 'sonner';
-import { Users, Radio, Battery, Gauge } from 'lucide-react';
+import { Users, Radio } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 
 import { KeepAwake } from '@capacitor-community/keep-awake';
@@ -35,8 +35,7 @@ const Home = () => {
   const { latitude, longitude, getGoogleMapsLink, hasLocation } = useLocation();
   const { contacts, hasMinimumContacts } = useEmergencyContacts();
 
-  // New Sensors
-  const sensors = useSensors();
+  // Sensors are handled entirely inside SensorDashboard via useSensors hook
 
   // Keep Screen On and Show Persistent Notification when Guardian Mode is Active
   useEffect(() => {
@@ -241,7 +240,21 @@ const Home = () => {
           } catch (err: any) {
             console.error('❌ SOS Dispatch Failed:', err);
             toast.dismiss();
-            toast.error(`SOS Error: ${err.message || 'Check SIM permissions or balance'}`);
+
+            const errMsg: string = (err.message || '').toLowerCase();
+            const isPermissionDenied =
+              errMsg.includes('denied') ||
+              errMsg.includes('permission') ||
+              errMsg.includes('blocked');
+
+            if (isPermissionDenied) {
+              toast.error(
+                '⚠️ SMS blocked by phone security. Fix: Settings → Privacy/Security → Special App Access → Send SMS in background → Allow Safe Walk',
+                { duration: 10000 }
+              );
+            } else {
+              toast.error(`SOS Error: ${err.message || 'Check SIM permissions or balance'}`);
+            }
           }
         }
 
@@ -292,7 +305,7 @@ const Home = () => {
       </header>
 
       {/* Main content - Centered SOS Impact Zone */}
-      <main className="flex flex-col items-center justify-center p-6 space-y-10 overflow-y-auto">
+      <main className="flex-1 flex flex-col items-center justify-center p-6 space-y-10">
         {/* Dynamic Glow Background */}
         <div className={`fixed inset-0 bg-primary/5 transition-opacity duration-700 pointer-events-none ${guardianActive ? 'opacity-100' : 'opacity-0'}`} />
 
@@ -329,28 +342,8 @@ const Home = () => {
                 </div>
               </div>
 
-              {/* Sensor Data Grid */}
-              <div className="grid grid-cols-2 gap-4">
-                <div className="glass-card rounded-[2.2rem] p-4 flex flex-col justify-between border border-primary/5 min-h-[100px]">
-                  <div className="flex items-start justify-between">
-                    <Battery className={`w-6 h-6 ${sensors.isCharging ? 'text-green-500' : 'text-primary'}`} />
-                    <span className="text-[10px] font-black text-muted-foreground uppercase">Power</span>
-                  </div>
-                  <p className="text-xl font-black text-foreground">
-                    {sensors.batteryLevel !== null ? `${sensors.batteryLevel}%` : '--'}
-                    {sensors.isCharging && <span className="text-xs ml-1 text-green-500">⚡</span>}
-                  </p>
-                </div>
-                <div className="glass-card rounded-[2.2rem] p-4 flex flex-col justify-between border border-primary/5 min-h-[100px]">
-                  <div className="flex items-start justify-between">
-                    <Gauge className="w-6 h-6 text-primary" />
-                    <span className="text-[10px] font-black text-muted-foreground uppercase">Pressure</span>
-                  </div>
-                  <p className="text-xl font-black text-foreground">
-                    {sensors.pressure ? `${Math.round(sensors.pressure)} hPa` : '--'}
-                  </p>
-                </div>
-              </div>
+              {/* ── Live Sensor Dashboard ───────────────────── */}
+              <SensorDashboard />
 
               {!isOnline && (
                 <div className="glass-card rounded-[2.2rem] p-5 flex items-center gap-4 border-destructive/20 animate-pulse">
